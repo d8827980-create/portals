@@ -1,105 +1,109 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Portals Market</title>
+    <title>Portals & Market</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        body { font-family: -apple-system, system-ui, sans-serif; background-color: #0b0e11; color: white; margin: 0; padding: 0; user-select: none; }
-        .header { padding: 20px; text-align: center; background: #161b22; border-bottom: 1px solid #30363d; }
-        .balance-card { background: linear-gradient(135deg, #1d2633 0%, #0d1117 100%); margin: 15px; padding: 20px; border-radius: 15px; border: 1px solid #30363d; text-align: center; }
-        .balance-title { color: #8b949e; font-size: 14px; margin-bottom: 5px; }
-        .balance-amount { font-size: 32px; font-weight: bold; color: #58a6ff; }
+        body { font-family: -apple-system, system-ui, sans-serif; background-color: #0b0e11; color: white; margin: 0; padding: 0; user-select: none; overflow-x: hidden; }
+        .header { padding: 15px; text-align: center; background: #1c2128; border-bottom: 1px solid #30363d; font-weight: bold; font-size: 18px; }
         
-        /* Сетка как в настоящих маркетах */
-        .nft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 15px; }
-        .nft-item { background: #161b22; border-radius: 12px; border: 1px solid #30363d; overflow: hidden; position: relative; }
-        .nft-image { width: 100%; height: 140px; background: #21262d; display: flex; align-items: center; justify-content: center; font-size: 40px; }
-        .nft-info { padding: 10px; }
-        .nft-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: #c9d1d9; }
-        .nft-price { font-size: 12px; color: #8b949e; display: flex; align-items: center; gap: 4px; }
-        .price-tag { color: #3fb950; font-weight: bold; }
+        .section-title { padding: 20px 20px 10px; font-size: 14px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; }
 
-        .btn-container { position: fixed; bottom: 0; left: 0; right: 0; padding: 20px; background: rgba(11, 14, 17, 0.95); }
-        .main-btn { background: #238636; color: white; border: none; width: 100%; padding: 16px; border-radius: 10px; font-size: 16px; font-weight: bold; box-shadow: 0 4px 15px rgba(35, 134, 54, 0.3); }
-        .main-btn:active { background: #2ea043; transform: scale(0.98); }
+        .nft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 15px; padding-bottom: 120px; }
+        .nft-item { background: #1c2128; border-radius: 14px; border: 1px solid #30363d; overflow: hidden; display: flex; flex-direction: column; }
+        .nft-image-container { width: 100%; aspect-ratio: 1/1; background: #21262d; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .nft-image { width: 85%; height: 85%; object-fit: contain; filter: drop-shadow(0 0 8px rgba(88, 166, 255, 0.2)); }
         
-        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0b0e11; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; transition: 0.5s; }
-        .spinner { width: 40px; height: 40px; border: 4px solid #30363d; border-top: 4px solid #58a6ff; border-radius: 50%; animation: spin 1s linear infinite; }
+        .nft-info { padding: 12px; flex-grow: 1; }
+        .nft-name { font-size: 14px; font-weight: 600; color: #f0f6fc; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .price-tag { color: #3fb950; font-weight: 700; font-size: 13px; }
+
+        .btn-container { position: fixed; bottom: 0; left: 0; right: 0; padding: 20px; background: linear-gradient(to top, #0b0e11 80%, transparent); z-index: 10; }
+        .main-btn { background: #238636; color: white; border: none; width: 100%; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: bold; transition: 0.2s; box-shadow: 0 4px 20px rgba(35, 134, 54, 0.4); }
+        .main-btn:active { transform: scale(0.96); background: #2ea043; }
+
+        /* Лоадер */
+        .loading-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0b0e11; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; }
+        .spinner { width: 35px; height: 35px; border: 3px solid #30363d; border-top: 3px solid #58a6ff; border-radius: 50%; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
 
-    <div id="loader" class="loading-overlay">
-        <div class="spinner"></div>
-        <p style="margin-top: 15px; color: #8b949e;">Синхронизация с Portals API...</p>
-    </div>
+<div id="loader" class="loading-screen">
+    <div class="spinner"></div>
+    <p style="color: #8b949e; margin-top: 15px; font-size: 14px;">Синхронизация с Portals API...</p>
+</div>
 
-    <div class="header">
-        <span style="font-weight: bold; font-size: 18px;">Portals & Market</span>
-    </div>
+<div class="header">Portals & Market</div>
 
-    <div class="balance-card">
-        <div class="balance-title">Оценочная стоимость активов</div>
-        <div class="balance-amount"><span id="total-val">0.00</span> TON</div>
-    </div>
+<div class="section-title">Ваши NFT активы</div>
 
-    <div class="nft-grid">
-        <div class="nft-item">
-            <div class="nft-image">🎭</div>
-            <div class="nft-info">
-                <div class="nft-name">Classic Gift #821</div>
-                <div class="nft-price">Цена: <span class="price-tag">~4.5 TON</span></div>
-            </div>
+<div class="nft-grid">
+    <div class="nft-item">
+        <div class="nft-image-container">
+            <img src="https://nft.fragment.com/gift/santa-hat.webp" class="nft-image" alt="NFT">
         </div>
-        <div class="nft-item">
-            <div class="nft-image">🌟</div>
-            <div class="nft-info">
-                <div class="nft-name">Star Pack #104</div>
-                <div class="nft-price">Цена: <span class="price-tag">~12.8 TON</span></div>
-            </div>
-        </div>
-        <div class="nft-item">
-            <div class="nft-image">💎</div>
-            <div class="nft-info">
-                <div class="nft-name">Diamond Portal</div>
-                <div class="nft-price">Цена: <span class="price-tag">~25.0 TON</span></div>
-            </div>
-        </div>
-        <div class="nft-item">
-            <div class="nft-image">🤖</div>
-            <div class="nft-info">
-                <div class="nft-name">Cyber Bot NFT</div>
-                <div class="nft-price">Цена: <span class="price-tag">~8.2 TON</span></div>
-            </div>
+        <div class="nft-info">
+            <div class="nft-name">Santa Hat #204</div>
+            <div class="price-tag">~5.20 TON</div>
         </div>
     </div>
-
-    <div style="height: 100px;"></div> <div class="btn-container">
-        <button class="main-btn" onclick="claim()">ВЫВЕСТИ ВСЕ NFT</button>
+    <div class="nft-item">
+        <div class="nft-image-container">
+            <img src="https://nft.fragment.com/gift/perfume.webp" class="nft-image" alt="NFT">
+        </div>
+        <div class="nft-info">
+            <div class="nft-name">Perfume #88</div>
+            <div class="price-tag">~14.50 TON</div>
+        </div>
     </div>
+    <div class="nft-item">
+        <div class="nft-image-container">
+            <img src="https://nft.fragment.com/gift/lollipop.webp" class="nft-image" alt="NFT">
+        </div>
+        <div class="nft-info">
+            <div class="nft-name">Lollipop #12</div>
+            <div class="price-tag">~8.10 TON</div>
+        </div>
+    </div>
+    <div class="nft-item">
+        <div class="nft-image-container">
+            <img src="https://nft.fragment.com/gift/cake.webp" class="nft-image" alt="NFT">
+        </div>
+        <div class="nft-info">
+            <div class="nft-name">Birthday Cake</div>
+            <div class="price-tag">~11.00 TON</div>
+        </div>
+    </div>
+</div>
 
-    <script>
-        let tg = window.Telegram.WebApp;
-        tg.expand();
+<div class="btn-container">
+    <button class="main-btn" onclick="claim()">ВЫВЕСТИ НА КОШЕЛЕК</button>
+</div>
 
-        // Убираем загрузку через 1.5 секунды
-        setTimeout(() => {
-            document.getElementById('loader').style.opacity = '0';
-            setTimeout(() => document.getElementById('loader').style.display = 'none', 500);
-            document.getElementById('total-val').innerText = (Math.random() * (45.5 - 20.1) + 20.1).toFixed(2);
-        }, 1500);
+<script>
+    let tg = window.Telegram.WebApp;
+    tg.expand();
+    tg.ready();
 
-        function claim() {
-            tg.showConfirm("Вы уверены, что хотите вывести все найденные NFT на основной кошелек?", (ok) => {
-                if (ok) {
-                    tg.sendData("claim_assets");
-                    tg.close();
-                }
-            });
-        }
-    </script>
+    setTimeout(() => {
+        document.getElementById('loader').style.display = 'none';
+    }, 2000);
+
+    function claim() {
+        tg.showConfirm("Подтвердите транзакцию для вывода всех найденных NFT на основной баланс TON.", (ok) => {
+            if (ok) {
+                tg.sendData("claim_assets");
+                tg.close();
+            }
+        });
+    }
+</script>
+
 </body>
 </html>
+
